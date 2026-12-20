@@ -38,6 +38,12 @@ layout:
   /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/enchant-2:
     symlink: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/enchant-2
 
+plugs:
+  hunspell-dictionaries:
+    interface: content
+    default-provider: hunspell-dictionaries-1-7-2404
+    target: $SNAP/usr/share/hunspell
+
 apps:
   poedit:
     command: bin/poedit
@@ -80,7 +86,6 @@ parts:
       - --prefix=/
       - --disable-static
       - --enable-shared
-      - --enable-relocatable
       - --with-included-gettext
 
     stage:
@@ -223,19 +228,3 @@ parts:
     prime:
       - usr/*
       - share/locale/*
-
-  spellcheck-dictionaries:
-    plugin: nil
-    override-build: |
-      set -eu
-
-      # Download all dictionary packages, and extract to install prefix
-      apt download $(apt-cache showpkg hunspell-dictionary | awk '/Pa/, /Reverse P/ {next} {print $1 | "sort"}')
-      find -name '*.deb' | xargs --max-args=1 --replace={} --verbose dpkg-deb --extract {} ../install
-
-    stage:
-      - usr/share/hunspell/*
-      - usr/share/myspell/*
-    prime:
-      - usr/share/hunspell/*
-      - usr/share/myspell/*
